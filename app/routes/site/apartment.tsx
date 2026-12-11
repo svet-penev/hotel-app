@@ -3,7 +3,7 @@ import { data, Form, Link, redirect, useNavigation } from "react-router";
 import { AvailabilityCalendar } from "~/components/AvailabilityCalendar";
 import { DateRangeFields } from "~/components/DateField";
 import { amenityIcon, Icon } from "~/components/Icon";
-import { Ornament } from "~/components/Vignette";
+import { Ornament } from "~/components/Ornament";
 import { getApartmentBySlug, photoUrl } from "~/lib/apartments.server";
 import { getOccupiedNights } from "~/lib/availability";
 import { quoteStay, startCheckout } from "~/lib/bookings.server";

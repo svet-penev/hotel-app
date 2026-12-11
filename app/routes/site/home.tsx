@@ -1,8 +1,8 @@
 import { env } from "cloudflare:workers";
 import { Form, Link } from "react-router";
-import { CozyScene } from "~/components/CozyScene";
 import { DateRangeFields } from "~/components/DateField";
-import { Ornament, Vignette } from "~/components/Vignette";
+import { Ornament } from "~/components/Ornament";
+import { VideoClip, VideoReel } from "~/components/VideoLoop";
 import { amenityIcon, Icon } from "~/components/Icon";
 import { listApartments, photoUrl } from "~/lib/apartments.server";
 import { getOccupiedNights } from "~/lib/availability";
@@ -51,15 +51,6 @@ export async function loader({ request }: Route.LoaderArgs) {
     search: { checkIn, checkOut, guests },
     minDate: today(),
     cancellationDays: await freeCancellationDays(),
-    // Each apartment's last photo for the hero (the cards below show the first),
-    // whatever the search finds
-    heroPhotos: apartments
-      .map((apartment) => {
-        const key = apartment.photoKeys.at(-1);
-        return key ? { src: photoUrl(key), alt: apartment.name } : null;
-      })
-      .filter((photo) => photo !== null)
-      .slice(0, 2),
     apartments: cards.filter((card) => card !== null),
   };
 }
@@ -74,6 +65,9 @@ export function meta({ loaderData, location }: Route.MetaArgs) {
 }
 
 
+// Real footage for the opening reel (Pexels, see public/videos/CREDITS.md)
+const HERO_CLIPS = ["/videos/fireplace.mp4", "/videos/candle-teacup.mp4", "/videos/evening-street.mp4"];
+
 // A pop of colour per apartment card, in turn
 const CARD_THEMES = [
   { tape: "bg-rose/70", stamp: "bg-rose text-paper", tilt: "-rotate-[1.5deg]" },
@@ -82,18 +76,28 @@ const CARD_THEMES = [
   { tape: "bg-teal/70", stamp: "bg-teal text-paper", tilt: "rotate-1" },
 ];
 
-function SectionTitle({ eyebrow, title, center = true }: { eyebrow?: string; title: string; center?: boolean }) {
+function SectionTitle({
+  eyebrow,
+  title,
+  center = true,
+  dark = false,
+}: {
+  eyebrow?: string;
+  title: string;
+  center?: boolean;
+  dark?: boolean;
+}) {
   return (
     <div className={`flex flex-col items-center text-center ${center ? "" : "lg:items-start lg:text-left"}`}>
-      {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-      <h2 className="heading mt-2 text-3xl sm:text-[2.6rem] sm:leading-tight">{title}</h2>
-      <Ornament className={`mt-3 h-5 w-40 text-brand-600 ${center ? "" : "lg:-ml-2"}`} />
+      {eyebrow && <p className={`eyebrow ${dark ? "text-mustard" : ""}`}>{eyebrow}</p>}
+      <h2 className={`heading mt-2 text-3xl sm:text-[2.6rem] sm:leading-tight ${dark ? "glow text-paper" : ""}`}>{title}</h2>
+      <Ornament className={`mt-3 h-5 w-40 ${dark ? "text-mustard" : "text-brand-600"} ${center ? "" : "lg:-ml-2"}`} />
     </div>
   );
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
-  const { locale, searching, search, apartments, minDate, heroPhotos, cancellationDays } = loaderData;
+  const { locale, searching, search, apartments, minDate, cancellationDays } = loaderData;
   const t = translator(locale);
   const query = searching
     ? `?checkIn=${search.checkIn}&checkOut=${search.checkOut}&guests=${search.guests}`
@@ -106,30 +110,32 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   ] as const;
 
   const direct = [
-    { vignette: "cup", bar: "bg-mustard", title: t("home.directPriceTitle"), text: t("home.directPriceText") },
-    { vignette: "lantern", bar: "bg-teal", title: t("home.directSecureTitle"), text: t("home.directSecureText") },
-    { vignette: "candle", bar: "bg-rose", title: t("home.directCancelTitle"), text: t("home.directCancelText", { days: cancellationDays }) },
+    { video: "/videos/teacup-record.mp4", title: t("home.directPriceTitle"), text: t("home.directPriceText") },
+    { video: "/videos/rose-candle.mp4", title: t("home.directSecureTitle"), text: t("home.directSecureText") },
+    { video: "/videos/candle-teacup.mp4", title: t("home.directCancelTitle"), text: t("home.directCancelText", { days: cancellationDays }) },
   ] as const;
-
-  const areaPhoto = heroPhotos[1] ?? heroPhotos[0];
 
   return (
     <div className="space-y-20 sm:space-y-28">
-      {/* Animated old-town scene with a paper "ticket" holding the welcome and the search */}
+      {/* Candlelit footage, slowly fading from one clip to the next, with the welcome over it */}
       <section className="-mt-8 sm:-mt-10">
-        <div className="relative mx-[calc(50%-50vw)] h-[24rem] overflow-hidden border-b-4 border-double border-ink/30 sm:h-[36rem]">
-          <CozyScene className="absolute inset-0 h-full w-full" />
+        <div className="relative mx-[calc(50%-50vw)] h-[32rem] sm:h-[42rem]">
+          <VideoReel clips={HERO_CLIPS} className="absolute inset-0" />
+          <div className="vignette-dark absolute inset-0" />
+          <div className="a-rise relative mx-auto flex h-full max-w-4xl flex-col items-center justify-center px-5 pb-24 text-center">
+            <p className="script glow text-4xl text-ember sm:text-5xl">{t("home.welcome")}</p>
+            <p className="eyebrow mt-3 text-mustard-soft">{t("site.location")}</p>
+            <h1 className="heading glow mx-auto mt-4 max-w-3xl text-[2.4rem] leading-[1.08] text-paper sm:text-6xl">{t("home.heroTitle")}</h1>
+            <p className="glow mx-auto mt-5 max-w-xl text-lg leading-relaxed text-paper/90">{t("home.heroText")}</p>
+          </div>
         </div>
 
-        <div className="a-rise card relative z-10 mx-auto -mt-6 max-w-4xl px-5 pb-6 pt-8 text-center sm:-mt-10 sm:px-10 sm:pt-10">
-          <p className="script text-3xl text-rose sm:text-4xl">{t("home.welcome")}</p>
-          <p className="eyebrow mt-2 text-teal">{t("site.location")}</p>
-          <h1 className="heading mx-auto mt-3 max-w-2xl text-[2.1rem] leading-[1.1] sm:text-5xl">{t("home.heroTitle")}</h1>
-          <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed text-ink/75">{t("home.heroText")}</p>
-
+        {/* The search, on a lace-edged card over the bottom of the footage */}
+        <div className="card relative z-10 mx-auto -mt-20 max-w-4xl overflow-hidden px-4 pb-5 pt-7 text-center sm:px-8">
+          <span className="awning absolute inset-x-0 top-0 h-2" />
           <Form
             method="get"
-            className="mt-7 grid grid-cols-2 items-end gap-3 rounded-2xl border-2 border-dashed border-ink/20 bg-cream/60 p-3 text-left sm:grid-cols-[1fr_1fr_6rem_auto] sm:p-4"
+            className="grid grid-cols-2 items-end gap-3 rounded-2xl border-2 border-dashed border-ink/20 bg-cream/60 p-3 text-left sm:grid-cols-[1fr_1fr_6rem_auto] sm:p-4"
           >
             <DateRangeFields
               locale={locale}
@@ -238,18 +244,19 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         )}
       </section>
 
-      {/* Why book direct, with little animated vignettes */}
-      <section className="relative mx-[calc(50%-50vw)] bg-teal-soft/60 px-5 py-16 sm:py-20">
-        <div className="awning absolute inset-x-0 top-0 h-1.5 opacity-80" />
+      {/* Why book direct: a dark, candlelit band with short clips */}
+      <section className="relative mx-[calc(50%-50vw)] bg-night px-5 py-16 sm:py-24">
+        <div className="awning absolute inset-x-0 top-0 h-2" />
         <div className="mx-auto max-w-6xl">
-          <SectionTitle eyebrow={t("home.directEyebrow")} title={t("home.directTitle")} />
+          <SectionTitle eyebrow={t("home.directEyebrow")} title={t("home.directTitle")} dark />
           <ul className="mt-12 grid gap-8 md:grid-cols-3">
             {direct.map((item) => (
-              <li key={item.vignette} className="card relative overflow-hidden pt-8 text-center">
-                <span className={`absolute inset-x-0 top-0 h-1.5 ${item.bar}`} />
-                <Vignette name={item.vignette} className="mx-auto h-24 w-24" />
-                <h3 className="heading mt-3 text-2xl">{item.title}</h3>
-                <p className="mt-2 leading-relaxed text-ink/70">{item.text}</p>
+              <li key={item.video} className="overflow-hidden rounded-2xl bg-ink text-center ring-1 ring-mustard/30 shadow-lift">
+                <VideoClip src={item.video} className="aspect-[4/3] w-full" />
+                <div className="px-6 pb-7 pt-5">
+                  <h3 className="heading text-2xl text-paper">{item.title}</h3>
+                  <p className="mt-2 leading-relaxed text-paper/70">{item.text}</p>
+                </div>
               </li>
             ))}
           </ul>
@@ -258,15 +265,13 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
       {/* The neighbourhood */}
       <section className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
-        {areaPhoto && (
-          <div className="relative mx-auto w-full max-w-lg rotate-2 lg:rotate-[-2deg]">
-            <span className="tape bg-mustard/70" />
-            <div className="polaroid">
-              <img src={areaPhoto.src} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover sepia-[.12]" />
-              <p className="script pt-3 text-center text-2xl text-ink/80">{t("home.areaCaption")}</p>
-            </div>
+        <div className="relative mx-auto w-full max-w-lg rotate-2 lg:rotate-[-2deg]">
+          <span className="tape bg-rose/60" />
+          <div className="polaroid">
+            <VideoClip src="/videos/fireplace.mp4" className="aspect-[4/3] w-full" />
+            <p className="script pt-3 text-center text-2xl text-ink/80">{t("home.areaCaption")}</p>
           </div>
-        )}
+        </div>
         <div className="text-center lg:text-left">
           <SectionTitle eyebrow={t("home.areaEyebrow")} title={t("home.areaTitle")} center={false} />
           <p className="mt-5 text-lg leading-relaxed text-ink/75">{t("home.areaText")}</p>
@@ -275,7 +280,6 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               {t("nav.book")}
               <Icon name="arrowRight" className="h-4 w-4" />
             </a>
-            <Vignette name="record" className="h-20 w-20" />
           </div>
         </div>
       </section>
