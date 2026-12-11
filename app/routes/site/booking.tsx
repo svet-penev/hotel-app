@@ -93,7 +93,7 @@ export default function BookingPage({ loaderData, actionData }: Route.ComponentP
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">{t("booking.title")}</h1>
+        <h1 className="heading text-4xl">{t("booking.title")}</h1>
         <span className={`rounded-full px-3 py-1 text-sm font-semibold ${STATUS_STYLE[booking.status]}`}>
           {t(`booking.status.${booking.status}` as MessageKey)}
         </span>
@@ -106,7 +106,7 @@ export default function BookingPage({ loaderData, actionData }: Route.ComponentP
       )}
       {booking.status === "expired" && <p className="alert-warn">{t("booking.expiredHelp")}</p>}
 
-      <dl className="card grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+      <dl className="card grid grid-cols-[auto_1fr] gap-x-8 gap-y-3 text-[15px]">
         <dt className="text-stone-500">{t("booking.reference")}</dt>
         <dd className="font-mono font-semibold">{booking.reference}</dd>
         <dt className="text-stone-500">{t("email.apartment")}</dt>
@@ -135,7 +135,7 @@ export default function BookingPage({ loaderData, actionData }: Route.ComponentP
 
       {booking.status === "confirmed" && (
         <section className="card space-y-3">
-          <h2 className="text-lg font-bold">{t("cancel.title")}</h2>
+          <h2 className="heading text-2xl">{t("cancel.title")}</h2>
           {terms.canCancel ? (
             <>
               <p className="text-sm text-stone-700">

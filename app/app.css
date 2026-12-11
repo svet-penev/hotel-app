@@ -3,45 +3,78 @@
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-  --color-brand-50: #eef7f6;
-  --color-brand-100: #d5ebe8;
-  --color-brand-500: #1f8a7d;
-  --color-brand-600: #17746a;
-  --color-brand-700: #125c54;
+  --font-display: "Lora", ui-serif, Georgia, serif;
+
+  /* Warm terracotta, after the old town's tiled roofs */
+  --color-brand-50: #fbf3ee;
+  --color-brand-100: #f5e2d6;
+  --color-brand-200: #ebc4ad;
+  --color-brand-300: #dd9f7f;
+  --color-brand-500: #c06a45;
+  --color-brand-600: #a9563a;
+  --color-brand-700: #8a4430;
+  --color-brand-800: #6c3627;
+  --color-brand-900: #4a261c;
+
+  /* Warm neutrals for backgrounds and surfaces */
+  --color-cream: #faf6f0;
+  --color-sand: #f1e9de;
+  --color-ink: #2b2420;
+
+  --shadow-soft: 0 1px 2px rgb(60 40 30 / 0.04), 0 8px 24px -8px rgb(60 40 30 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(60 40 30 / 0.05), 0 18px 40px -12px rgb(60 40 30 / 0.22);
 }
 
 html,
 body {
-  @apply bg-stone-50 text-stone-900 antialiased;
+  @apply bg-cream text-ink antialiased;
+}
+
+/* Full-width sections break out of the page container */
+body {
+  overflow-x: clip;
+}
+
+::selection {
+  @apply bg-brand-100 text-brand-900;
 }
 
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-soft transition hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:opacity-60;
   }
   .btn-secondary {
-    @apply inline-flex items-center justify-center rounded-lg border border-stone-300 bg-white px-4 py-2.5 text-sm font-semibold text-stone-800 transition hover:bg-stone-100;
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-stone-300 bg-white px-5 py-2.5 text-sm font-semibold text-ink transition hover:border-stone-400 hover:bg-sand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600;
   }
   .btn-danger {
-    @apply inline-flex items-center justify-center rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700;
+    @apply inline-flex items-center justify-center rounded-full bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700;
   }
   .input {
-    @apply block w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm shadow-xs focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100;
+    @apply block w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm text-ink transition placeholder:text-stone-400 hover:border-stone-300 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-100;
   }
   .label {
-    @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-stone-500;
+    @apply mb-1.5 block text-xs font-medium tracking-wide text-stone-500;
   }
   .card {
-    @apply rounded-2xl border border-stone-200 bg-white p-5 shadow-xs;
+    @apply rounded-3xl border border-stone-200/70 bg-white p-6 shadow-soft;
+  }
+  .chip {
+    @apply inline-flex items-center gap-2 rounded-full bg-sand px-3.5 py-1.5 text-sm text-stone-700;
+  }
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.18em] text-brand-600;
+  }
+  .heading {
+    @apply font-display font-medium tracking-tight text-ink;
   }
   .alert-error {
-    @apply rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800;
+    @apply rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800;
   }
   .alert-ok {
-    @apply rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800;
+    @apply rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800;
   }
   .alert-warn {
-    @apply rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900;
+    @apply rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900;
   }
   .table {
     @apply w-full text-left text-sm;

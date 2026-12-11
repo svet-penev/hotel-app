@@ -1,6 +1,7 @@
 import { env } from "cloudflare:workers";
 import { data, Form, Link, redirect, useNavigation } from "react-router";
 import { AvailabilityCalendar } from "~/components/AvailabilityCalendar";
+import { amenityIcon, Icon } from "~/components/Icon";
 import { getApartmentBySlug, photoUrl } from "~/lib/apartments.server";
 import { getOccupiedNights } from "~/lib/availability";
 import { quoteStay, startCheckout } from "~/lib/bookings.server";
@@ -112,6 +113,15 @@ export function meta({ loaderData, location }: Route.MetaArgs) {
   ];
 }
 
+// Grid placement for photo i of n (1–5): a large first photo, the rest beside it.
+function galleryCell(i: number, n: number) {
+  if (n === 1) return "aspect-[16/9] sm:col-span-4";
+  if (n === 2) return "aspect-[4/3] sm:col-span-2";
+  if (i === 0) return "aspect-[4/3] sm:col-span-2 sm:row-span-2 sm:aspect-auto";
+  if (n === 3 || (n === 4 && i === 1)) return "aspect-[4/3] sm:col-span-2 sm:aspect-[8/3]";
+  return "aspect-[4/3]";
+}
+
 export default function Apartment({ loaderData, actionData }: Route.ComponentProps) {
   const { locale, apartment, occupied, checkIn, checkOut, guests, price, cancellationDays } =
     loaderData;
@@ -127,53 +137,91 @@ export default function Apartment({ loaderData, actionData }: Route.ComponentPro
     t(`error.${error}` as MessageKey, vars);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 pb-20 lg:pb-0">
+      {/* Phones: price and a shortcut to the booking card, always in reach */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-stone-200/70 bg-white/95 px-5 py-3 shadow-lift backdrop-blur-md lg:hidden">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
+          <p className="text-sm leading-tight">
+            {price?.ok ? (
+              <>
+                <span className="block text-base font-semibold text-ink">{formatMoney(price.totalCents, locale)}</span>
+                <span className="text-stone-500">{t("quote.nights", { nights: price.nights.length })}</span>
+              </>
+            ) : (
+              <span className="font-semibold text-ink">
+                {t("apartment.from", { price: formatMoney(apartment.basePriceCents, locale) })}
+              </span>
+            )}
+          </p>
+          <a href={price?.ok ? "#book" : "#availability"} className="btn shrink-0">
+            {price?.ok ? t("nav.book") : t("apartment.checkDates")}
+          </a>
+        </div>
+      </div>
+
       <div>
-        <h1 className="text-3xl font-bold">{apartment.name}</h1>
-        <p className="mt-1 text-stone-500">
-          {t("apartment.upTo", { guests: apartment.maxGuests })} ·{" "}
-          {t("apartment.from", { price: formatMoney(apartment.basePriceCents, locale) })}
+        <Link
+          to={localePath(locale, "/")}
+          className="inline-flex items-center gap-1.5 text-sm text-stone-500 transition hover:text-ink"
+        >
+          <Icon name="arrowLeft" className="h-4 w-4" />
+          {t("apartment.back")}
+        </Link>
+        <h1 className="heading mt-3 text-4xl sm:text-5xl">{apartment.name}</h1>
+        <p className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-stone-600">
+          <span className="flex items-center gap-1.5"><Icon name="users" className="h-4.5 w-4.5 text-brand-600" />{t("apartment.upTo", { guests: apartment.maxGuests })}</span>
+          <span className="flex items-center gap-1.5"><Icon name="pin" className="h-4.5 w-4.5 text-brand-600" />{t("site.location")}</span>
         </p>
       </div>
 
       {apartment.photos.length > 0 && (
-        <div className="grid gap-2 sm:grid-cols-4">
-          {apartment.photos.slice(0, 5).map((src, i) => (
+        <div className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-4 sm:overflow-visible sm:px-0">
+          {apartment.photos.slice(0, 5).map((src, i, shown) => (
             <a
               key={src}
               href={src}
               target="_blank"
               rel="noreferrer"
-              className={`overflow-hidden rounded-2xl bg-stone-200 ${i === 0 ? "aspect-[4/3] sm:col-span-2 sm:row-span-2" : "aspect-[4/3]"}`}
+              className={`group w-[85%] shrink-0 snap-center overflow-hidden rounded-3xl bg-sand sm:w-auto ${galleryCell(i, shown.length)}`}
             >
-              <img src={src} alt={`${apartment.name} ${i + 1}`} loading={i === 0 ? "eager" : "lazy"} className="h-full w-full object-cover" />
+              <img
+                src={src}
+                alt={`${apartment.name} ${i + 1}`}
+                loading={i === 0 ? "eager" : "lazy"}
+                className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+              />
             </a>
           ))}
         </div>
       )}
 
-      <div className="grid gap-8 lg:grid-cols-[1fr_24rem]">
-        <div className="space-y-8">
+      <div className="grid gap-10 pt-2 lg:grid-cols-[1fr_24rem] lg:gap-14">
+        <div className="space-y-12">
           {apartment.description && (
-            <section className="whitespace-pre-line leading-relaxed text-stone-700">
+            <section className="whitespace-pre-line text-lg leading-relaxed text-stone-700">
               {apartment.description}
             </section>
           )}
 
           {apartment.amenities.length > 0 && (
             <section>
-              <h2 className="mb-3 text-xl font-bold">{t("apartment.amenities")}</h2>
-              <ul className="grid gap-x-6 gap-y-1 text-stone-700 sm:grid-cols-2">
+              <h2 className="heading mb-4 text-2xl">{t("apartment.amenities")}</h2>
+              <ul className="grid gap-3 sm:grid-cols-2">
                 {apartment.amenities.map((item) => (
-                  <li key={item}>✓ {item}</li>
+                  <li key={item} className="flex items-center gap-3 rounded-2xl bg-white px-4 py-3 text-stone-700 shadow-soft">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600">
+                      <Icon name={amenityIcon(item)} className="h-5 w-5" />
+                    </span>
+                    {item}
+                  </li>
                 ))}
               </ul>
             </section>
           )}
 
-          <section id="availability">
-            <h2 className="mb-1 text-xl font-bold">{t("apartment.availability")}</h2>
-            <p className="mb-4 text-sm text-stone-600">
+          <section id="availability" className="scroll-mt-24">
+            <h2 className="heading mb-1 text-2xl">{t("apartment.availability")}</h2>
+            <p className="mb-5 text-sm text-stone-600">
               {checkIn && !checkOut ? t("apartment.pickCheckOut") : t("apartment.pickCheckIn")}
               {apartment.minNights > 1 && ` ${t("apartment.minNights", { nights: apartment.minNights })}.`}
             </p>
@@ -186,17 +234,22 @@ export default function Apartment({ loaderData, actionData }: Route.ComponentPro
               checkOut={checkOut}
               hrefFor={hrefFor}
             />
-            <div className="mt-4 flex flex-wrap gap-4 text-xs text-stone-600">
-              <span className="flex items-center gap-1.5"><i className="h-3 w-3 rounded-sm bg-emerald-50 ring-1 ring-emerald-200" />{t("apartment.legendFree")}</span>
-              <span className="flex items-center gap-1.5"><i className="h-3 w-3 rounded-sm bg-stone-200" />{t("apartment.legendTaken")}</span>
-              <span className="flex items-center gap-1.5"><i className="h-3 w-3 rounded-sm bg-brand-600" />{t("apartment.legendSelected")}</span>
+            <div className="mt-5 flex flex-wrap gap-5 text-xs text-stone-600">
+              <span className="flex items-center gap-2"><i className="h-3.5 w-3.5 rounded-full bg-white ring-1 ring-stone-300" />{t("apartment.legendFree")}</span>
+              <span className="flex items-center gap-2"><i className="h-3.5 w-3.5 rounded-full bg-stone-200" />{t("apartment.legendTaken")}</span>
+              <span className="flex items-center gap-2"><i className="h-3.5 w-3.5 rounded-full bg-brand-600" />{t("apartment.legendSelected")}</span>
             </div>
           </section>
         </div>
 
-        <aside className="space-y-4 lg:sticky lg:top-6 lg:self-start">
-          <div className="card space-y-4">
-            <h2 className="text-lg font-bold">{t("quote.title")}</h2>
+        <aside id="book" className="scroll-mt-24 space-y-4 lg:sticky lg:top-24 lg:self-start">
+          <div className="card space-y-5">
+            <div>
+              <h2 className="heading text-2xl">{t("quote.title")}</h2>
+              <p className="mt-0.5 text-sm text-stone-500">
+                {t("apartment.from", { price: formatMoney(apartment.basePriceCents, locale) })}
+              </p>
+            </div>
 
             <Form method="get" preventScrollReset className="grid grid-cols-2 gap-3">
               <div>
@@ -226,7 +279,7 @@ export default function Apartment({ loaderData, actionData }: Route.ComponentPro
 
             {price?.ok && (
               <>
-                <dl className="space-y-1.5 border-t border-stone-200 pt-4 text-sm">
+                <dl className="space-y-2 rounded-2xl bg-cream p-4 text-sm">
                   <div className="flex justify-between text-stone-500">
                     <dt>{formatDate(checkIn, locale)} – {formatDate(checkOut, locale)}</dt>
                   </div>
@@ -246,14 +299,14 @@ export default function Apartment({ loaderData, actionData }: Route.ComponentPro
                       <dd>{formatMoney(price.cleaningFeeCents, locale)}</dd>
                     </div>
                   )}
-                  <div className="flex justify-between border-t border-stone-200 pt-2 text-base font-bold">
+                  <div className="flex justify-between border-t border-stone-200 pt-3 text-base font-semibold">
                     <dt>{t("quote.total")}</dt>
                     <dd>{formatMoney(price.totalCents, locale)}</dd>
                   </div>
                 </dl>
 
-                <Form method="post" className="space-y-3 border-t border-stone-200 pt-4">
-                  <h3 className="font-semibold">{t("form.title")}</h3>
+                <Form method="post" className="space-y-3 border-t border-stone-200/70 pt-5">
+                  <h3 className="heading text-lg">{t("form.title")}</h3>
                   <input type="hidden" name="checkIn" value={checkIn} />
                   <input type="hidden" name="checkOut" value={checkOut} />
                   <input type="hidden" name="guests" value={guests} />
@@ -269,8 +322,8 @@ export default function Apartment({ loaderData, actionData }: Route.ComponentPro
                     <label className="label" htmlFor="phone">{t("form.phone")}</label>
                     <input className="input" type="tel" id="phone" name="phone" autoComplete="tel" maxLength={50} />
                   </div>
-                  <label className="flex items-start gap-2 text-sm">
-                    <input type="checkbox" name="terms" required className="mt-1" />
+                  <label className="flex items-start gap-2.5 text-sm text-stone-700">
+                    <input type="checkbox" name="terms" required className="mt-0.5 h-4 w-4 accent-brand-600" />
                     <span>
                       {t("form.terms")} (
                       <Link to={localePath(locale, "/terms")} target="_blank" className="underline">
@@ -286,7 +339,7 @@ export default function Apartment({ loaderData, actionData }: Route.ComponentPro
                     </p>
                   )}
 
-                  <button className="btn w-full" type="submit" disabled={submitting}>
+                  <button className="btn w-full py-3 text-base" type="submit" disabled={submitting}>
                     {t("form.submit", { price: formatMoney(price.totalCents, locale) })}
                   </button>
                   <p className="text-xs text-stone-500">{t("form.secure")}</p>

@@ -42,7 +42,7 @@ export function AvailabilityCalendar(props: Props) {
   });
 
   return (
-    <div className="grid gap-6 sm:grid-cols-2">
+    <div className="grid gap-x-8 gap-y-8 rounded-3xl bg-white p-5 shadow-soft sm:grid-cols-2 sm:p-6">
       {monthStarts.map((start) => {
         const next = new Date(`${start}T00:00:00Z`);
         next.setUTCMonth(next.getUTCMonth() + 1);
@@ -52,10 +52,10 @@ export function AvailabilityCalendar(props: Props) {
 
         return (
           <div key={start}>
-            <h3 className="mb-2 text-sm font-semibold first-letter:uppercase">{monthLabel(start.slice(0, 7), locale)}</h3>
-            <div className="grid grid-cols-7 gap-1 text-center text-xs">
+            <h3 className="heading mb-3 text-base first-letter:uppercase">{monthLabel(start.slice(0, 7), locale)}</h3>
+            <div className="grid grid-cols-7 gap-y-1 text-center text-sm">
               {weekdays.map((name) => (
-                <div key={name} className="py-1 font-medium text-stone-400">{name}</div>
+                <div key={name} className="pb-1 text-[11px] font-medium uppercase tracking-wide text-stone-400">{name}</div>
               ))}
               {Array.from({ length: offset }, (_, i) => <div key={`pad-${i}`} />)}
               {days.map((day) => {
@@ -74,14 +74,14 @@ export function AvailabilityCalendar(props: Props) {
                   href = hrefFor(day, "");
                 }
 
-                const base = "flex h-9 items-center justify-center rounded-md";
+                const base = "mx-auto flex h-9 w-9 items-center justify-center rounded-full transition";
                 if (inStay || isCheckOutDay) {
                   return (
                     <Link
                       key={day}
                       to={hrefFor(day, "")}
                       preventScrollReset
-                      className={`${base} ${isCheckOutDay ? "bg-brand-100 text-brand-700" : "bg-brand-600 text-white"} font-semibold`}
+                      className={`${base} ${isCheckOutDay ? "bg-brand-100 text-brand-800 ring-1 ring-brand-300" : "bg-brand-600 text-white shadow-soft"} font-semibold`}
                     >
                       {label}
                     </Link>
@@ -95,7 +95,7 @@ export function AvailabilityCalendar(props: Props) {
                         past
                           ? "text-stone-300"
                           : taken
-                            ? "bg-stone-200 text-stone-400 line-through"
+                            ? "bg-stone-100 text-stone-400 line-through"
                             : "text-stone-300"
                       }`}
                     >
@@ -109,8 +109,8 @@ export function AvailabilityCalendar(props: Props) {
                     to={href}
                     preventScrollReset
                     className={`${base} ${
-                      taken ? "bg-stone-200 text-stone-500" : "bg-emerald-50 text-stone-800"
-                    } hover:bg-brand-100`}
+                      taken ? "bg-stone-100 text-stone-500" : "font-medium text-ink"
+                    } hover:bg-brand-100 hover:text-brand-800`}
                   >
                     {label}
                   </Link>

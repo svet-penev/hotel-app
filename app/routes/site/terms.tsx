@@ -18,12 +18,14 @@ export function meta({ loaderData, location }: Route.MetaArgs) {
 export default function Terms({ loaderData }: Route.ComponentProps) {
   const t = translator(loaderData.locale);
   return (
-    <article className="mx-auto max-w-2xl space-y-4">
-      <h1 className="text-2xl font-bold">{t("terms.title")}</h1>
-      <p>{t("terms.payment")}</p>
-      <p>{t("terms.cancellation", { days: loaderData.days })}</p>
-      <p>{t("terms.howToCancel")}</p>
-      <p>{t("terms.checkin")}</p>
+    <article className="mx-auto max-w-2xl">
+      <h1 className="heading text-4xl leading-tight">{t("terms.title")}</h1>
+      <div className="card mt-8 space-y-4 text-[17px] leading-relaxed text-stone-700">
+        <p>{t("terms.payment")}</p>
+        <p>{t("terms.cancellation", { days: loaderData.days })}</p>
+        <p>{t("terms.howToCancel")}</p>
+        <p>{t("terms.checkin")}</p>
+      </div>
     </article>
   );
 }
