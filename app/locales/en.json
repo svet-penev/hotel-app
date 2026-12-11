@@ -10,6 +10,15 @@
   "apartment.back": "All apartments",
   "apartment.checkDates": "Check availability",
   "nav.book": "Book now",
+  "nav.home": "Back to home",
+  "nav.language": "Language",
+  "search.pickDate": "Select date",
+  "calendar.prev": "Previous month",
+  "calendar.next": "Next month",
+  "notFound.title": "Page not found",
+  "notFound.text": "The page you are looking for does not exist or has moved.",
+  "errorPage.title": "Something went wrong",
+  "errorPage.text": "Please try again in a moment.",
   "home.directEyebrow": "Book direct",
   "home.directTitle": "Why book with us directly",
   "home.directPriceTitle": "Best price, no middleman",
@@ -102,5 +111,9 @@
   "email.apartment": "Apartment",
   "email.dates": "Dates",
   "email.guests": "Guests",
-  "email.total": "Total paid"
+  "email.total": "Total paid",
+  "home.welcome": "Welcome",
+  "home.areaCaption": "Tsarevets at golden hour",
+  "apartment.fromShort": "from",
+  "apartment.perNight": "per night"
 }

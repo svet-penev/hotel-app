@@ -10,6 +10,15 @@
   "apartment.back": "Всички апартаменти",
   "apartment.checkDates": "Провери свободни дати",
   "nav.book": "Резервирай",
+  "nav.home": "Към началната страница",
+  "nav.language": "Език",
+  "search.pickDate": "Изберете дата",
+  "calendar.prev": "Предишен месец",
+  "calendar.next": "Следващ месец",
+  "notFound.title": "Страницата не е намерена",
+  "notFound.text": "Страницата, която търсите, не съществува или е преместена.",
+  "errorPage.title": "Нещо се обърка",
+  "errorPage.text": "Моля, опитайте отново след малко.",
   "home.directEyebrow": "Директна резервация",
   "home.directTitle": "Защо да резервирате директно при нас",
   "home.directPriceTitle": "Най-добра цена, без посредник",
@@ -102,5 +111,9 @@
   "email.apartment": "Апартамент",
   "email.dates": "Дати",
   "email.guests": "Гости",
-  "email.total": "Платена сума"
+  "email.total": "Платена сума",
+  "home.welcome": "Добре дошли",
+  "home.areaCaption": "Царевец по залез",
+  "apartment.fromShort": "от",
+  "apartment.perNight": "на нощувка"
 }

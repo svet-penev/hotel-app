@@ -23,9 +23,13 @@ export function isLocale(value: unknown): value is Locale {
   return (LOCALES as readonly unknown[]).includes(value);
 }
 
-/** English lives at "/", the others under "/bg" and "/ro". */
+/**
+ * English lives at "/", the others under "/bg" and "/ro". In-app navigation
+ * fetches loader data from "<path>.data" (so "/bg" arrives as "/bg.data"),
+ * which must still count as Bulgarian.
+ */
 export function localeFromPath(pathname: string): Locale {
-  const first = pathname.split("/")[1];
+  const first = pathname.split("/")[1]?.replace(/\.data$/, "");
   return isLocale(first) && first !== DEFAULT_LOCALE ? first : DEFAULT_LOCALE;
 }
 

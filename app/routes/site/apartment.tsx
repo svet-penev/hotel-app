@@ -1,7 +1,9 @@
 import { env } from "cloudflare:workers";
 import { data, Form, Link, redirect, useNavigation } from "react-router";
 import { AvailabilityCalendar } from "~/components/AvailabilityCalendar";
+import { DateRangeFields } from "~/components/DateField";
 import { amenityIcon, Icon } from "~/components/Icon";
+import { Ornament } from "~/components/Vignette";
 import { getApartmentBySlug, photoUrl } from "~/lib/apartments.server";
 import { getOccupiedNights } from "~/lib/availability";
 import { quoteStay, startCheckout } from "~/lib/bookings.server";
@@ -19,6 +21,8 @@ import { alternateLinks } from "~/lib/seo";
 import type { Route } from "./+types/apartment";
 
 const CALENDAR_MONTHS = 12;
+// Amenity badges cycle through the pop colours
+const AMENITY_COLOURS = ["bg-mustard text-ink", "bg-teal text-paper", "bg-rose text-paper", "bg-sage text-paper", "bg-brand-500 text-paper"];
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function loader({ request, params }: Route.LoaderArgs) {
@@ -104,7 +108,7 @@ export async function action({ request, params }: Route.ActionArgs) {
 }
 
 export function meta({ loaderData, location }: Route.MetaArgs) {
-  if (!loaderData) return [{ title: "Not found" }];
+  if (!loaderData) return [{ title: translator(localeFromPath(location.pathname))("notFound.title") }];
   const t = translator(loaderData.locale);
   return [
     { title: `${loaderData.apartment.name} · ${t("site.name")}` },
@@ -139,13 +143,13 @@ export default function Apartment({ loaderData, actionData }: Route.ComponentPro
   return (
     <div className="space-y-8 pb-20 lg:pb-0">
       {/* Phones: price and a shortcut to the booking card, always in reach */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-stone-200/70 bg-white/95 px-5 py-3 shadow-lift backdrop-blur-md lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-double border-ink/25 bg-paper/95 px-5 py-3 shadow-lift backdrop-blur-md lg:hidden">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
           <p className="text-sm leading-tight">
             {price?.ok ? (
               <>
                 <span className="block text-base font-semibold text-ink">{formatMoney(price.totalCents, locale)}</span>
-                <span className="text-stone-500">{t("quote.nights", { nights: price.nights.length })}</span>
+                <span className="text-ink/60">{t("quote.nights", { nights: price.nights.length })}</span>
               </>
             ) : (
               <span className="font-semibold text-ink">
@@ -162,15 +166,17 @@ export default function Apartment({ loaderData, actionData }: Route.ComponentPro
       <div>
         <Link
           to={localePath(locale, "/")}
-          className="inline-flex items-center gap-1.5 text-sm text-stone-500 transition hover:text-ink"
+          className="inline-flex items-center gap-1.5 font-sans text-sm text-ink/60 transition hover:text-brand-700"
         >
           <Icon name="arrowLeft" className="h-4 w-4" />
           {t("apartment.back")}
         </Link>
-        <h1 className="heading mt-3 text-4xl sm:text-5xl">{apartment.name}</h1>
-        <p className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-stone-600">
+        <p className="script mt-4 text-2xl text-rose">{t("home.welcome")}</p>
+        <h1 className="heading text-5xl italic sm:text-6xl">{apartment.name}</h1>
+        <Ornament className="mt-2 h-5 w-40 -ml-2 text-brand-600" />
+        <p className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 font-sans text-sm text-ink/70">
           <span className="flex items-center gap-1.5"><Icon name="users" className="h-4.5 w-4.5 text-brand-600" />{t("apartment.upTo", { guests: apartment.maxGuests })}</span>
-          <span className="flex items-center gap-1.5"><Icon name="pin" className="h-4.5 w-4.5 text-brand-600" />{t("site.location")}</span>
+          <span className="flex items-center gap-1.5"><Icon name="pin" className="h-4.5 w-4.5 text-teal" />{t("site.location")}</span>
         </p>
       </div>
 
@@ -182,13 +188,13 @@ export default function Apartment({ loaderData, actionData }: Route.ComponentPro
               href={src}
               target="_blank"
               rel="noreferrer"
-              className={`group w-[85%] shrink-0 snap-center overflow-hidden rounded-3xl bg-sand sm:w-auto ${galleryCell(i, shown.length)}`}
+              className={`group w-[85%] shrink-0 snap-center overflow-hidden rounded-md border-[6px] border-paper bg-sand shadow-soft ring-1 ring-ink/10 sm:w-auto ${galleryCell(i, shown.length)}`}
             >
               <img
                 src={src}
                 alt={`${apartment.name} ${i + 1}`}
                 loading={i === 0 ? "eager" : "lazy"}
-                className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                className="h-full w-full object-cover sepia-[.12] transition duration-500 group-hover:scale-[1.03] group-hover:sepia-0"
               />
             </a>
           ))}
@@ -198,18 +204,18 @@ export default function Apartment({ loaderData, actionData }: Route.ComponentPro
       <div className="grid gap-10 pt-2 lg:grid-cols-[1fr_24rem] lg:gap-14">
         <div className="space-y-12">
           {apartment.description && (
-            <section className="whitespace-pre-line text-lg leading-relaxed text-stone-700">
+            <section className="whitespace-pre-line text-lg leading-relaxed text-ink/80 first-letter:float-left first-letter:mr-2 first-letter:font-display first-letter:text-6xl first-letter:leading-[0.85] first-letter:text-brand-600">
               {apartment.description}
             </section>
           )}
 
           {apartment.amenities.length > 0 && (
             <section>
-              <h2 className="heading mb-4 text-2xl">{t("apartment.amenities")}</h2>
+              <h2 className="heading mb-5 text-3xl">{t("apartment.amenities")}</h2>
               <ul className="grid gap-3 sm:grid-cols-2">
-                {apartment.amenities.map((item) => (
-                  <li key={item} className="flex items-center gap-3 rounded-2xl bg-white px-4 py-3 text-stone-700 shadow-soft">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600">
+                {apartment.amenities.map((item, i) => (
+                  <li key={item} className="flex items-center gap-3 rounded-xl border border-ink/10 bg-paper px-4 py-3 text-ink/80 shadow-soft">
+                    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-ink/80 ${AMENITY_COLOURS[i % AMENITY_COLOURS.length]}`}>
                       <Icon name={amenityIcon(item)} className="h-5 w-5" />
                     </span>
                     {item}
@@ -220,8 +226,8 @@ export default function Apartment({ loaderData, actionData }: Route.ComponentPro
           )}
 
           <section id="availability" className="scroll-mt-24">
-            <h2 className="heading mb-1 text-2xl">{t("apartment.availability")}</h2>
-            <p className="mb-5 text-sm text-stone-600">
+            <h2 className="heading mb-1 text-3xl">{t("apartment.availability")}</h2>
+            <p className="mb-5 font-sans text-sm text-ink/65">
               {checkIn && !checkOut ? t("apartment.pickCheckOut") : t("apartment.pickCheckIn")}
               {apartment.minNights > 1 && ` ${t("apartment.minNights", { nights: apartment.minNights })}.`}
             </p>
@@ -234,34 +240,34 @@ export default function Apartment({ loaderData, actionData }: Route.ComponentPro
               checkOut={checkOut}
               hrefFor={hrefFor}
             />
-            <div className="mt-5 flex flex-wrap gap-5 text-xs text-stone-600">
-              <span className="flex items-center gap-2"><i className="h-3.5 w-3.5 rounded-full bg-white ring-1 ring-stone-300" />{t("apartment.legendFree")}</span>
-              <span className="flex items-center gap-2"><i className="h-3.5 w-3.5 rounded-full bg-stone-200" />{t("apartment.legendTaken")}</span>
+            <div className="mt-5 flex flex-wrap gap-5 font-sans text-xs text-ink/65">
+              <span className="flex items-center gap-2"><i className="h-3.5 w-3.5 rounded-full bg-paper ring-1 ring-ink/30" />{t("apartment.legendFree")}</span>
+              <span className="flex items-center gap-2"><i className="h-3.5 w-3.5 rounded-full bg-sand" />{t("apartment.legendTaken")}</span>
               <span className="flex items-center gap-2"><i className="h-3.5 w-3.5 rounded-full bg-brand-600" />{t("apartment.legendSelected")}</span>
             </div>
           </section>
         </div>
 
         <aside id="book" className="scroll-mt-24 space-y-4 lg:sticky lg:top-24 lg:self-start">
-          <div className="card space-y-5">
-            <div>
+          <div className="card relative space-y-5 overflow-hidden">
+            <span className="awning absolute inset-x-0 top-0 h-2" />
+            <div className="pt-1">
               <h2 className="heading text-2xl">{t("quote.title")}</h2>
-              <p className="mt-0.5 text-sm text-stone-500">
+              <p className="mt-0.5 font-sans text-sm text-ink/60">
                 {t("apartment.from", { price: formatMoney(apartment.basePriceCents, locale) })}
               </p>
             </div>
 
             <Form method="get" preventScrollReset className="grid grid-cols-2 gap-3">
+              <DateRangeFields
+                locale={locale}
+                today={loaderData.today}
+                checkIn={checkIn}
+                checkOut={checkOut}
+                labels={{ checkIn: t("search.checkIn"), checkOut: t("search.checkOut") }}
+              />
               <div>
-                <label className="label" htmlFor="checkIn">{t("search.checkIn")}</label>
-                <input className="input" type="date" id="checkIn" name="checkIn" min={loaderData.today} defaultValue={checkIn} key={`in-${checkIn}`} required />
-              </div>
-              <div>
-                <label className="label" htmlFor="checkOut">{t("search.checkOut")}</label>
-                <input className="input" type="date" id="checkOut" name="checkOut" min={addDays(checkIn || loaderData.today, 1)} defaultValue={checkOut} key={`out-${checkOut}`} required />
-              </div>
-              <div>
-                <label className="label" htmlFor="guests">{t("search.guests")}</label>
+                <label className="label px-1" htmlFor="guests">{t("search.guests")}</label>
                 <select className="input" id="guests" name="guests" defaultValue={guests} key={`g-${guests}`}>
                   {Array.from({ length: apartment.maxGuests }, (_, i) => i + 1).map((n) => (
                     <option key={n} value={n}>{n}</option>

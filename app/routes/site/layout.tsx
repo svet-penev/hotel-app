@@ -1,4 +1,6 @@
 import { Link, Outlet, useLocation } from "react-router";
+import { Icon } from "~/components/Icon";
+import { Ornament } from "~/components/Vignette";
 import {
   LOCALE_NAMES,
   LOCALES,
@@ -15,50 +17,59 @@ export default function SiteLayout() {
   const barePath = stripLocale(pathname);
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-20 border-b border-stone-200/60 bg-cream/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-3.5">
-          <Link to={localePath(locale, "/")} className="group leading-tight">
-            <span className="heading block text-xl group-hover:text-brand-700">{t("site.name")}</span>
-            <span className="block text-[11px] font-medium uppercase tracking-[0.16em] text-stone-500">
-              {t("site.location")}
-            </span>
-          </Link>
-          <nav className="flex items-center gap-1 text-sm sm:gap-2">
-            <Link
-              to={localePath(locale, "/")}
-              className="rounded-full px-3 py-1.5 text-stone-700 transition hover:bg-sand hover:text-ink"
-            >
-              {t("nav.apartments")}
+    <div className="paper flex min-h-screen flex-col font-body">
+      <header className="sticky top-0 z-20">
+        {/* Striped shop awning with a scalloped edge */}
+        <div className="awning h-2.5" />
+        <div className="border-b-2 border-double border-ink/25 bg-cream/90 backdrop-blur-md">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-3">
+            <Link to={localePath(locale, "/")} className="group flex items-center gap-3 leading-tight">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-mustard text-ink shadow-[0_2px_0_var(--color-ink)] transition group-hover:-rotate-6">
+                <Icon name="key" className="h-5 w-5" />
+              </span>
+              <span>
+                <span className="heading block text-[22px] italic group-hover:text-brand-700">{t("site.name")}</span>
+                <span className="block font-sans text-[10px] font-bold uppercase tracking-[0.24em] text-teal">
+                  {t("site.location")}
+                </span>
+              </span>
             </Link>
-            <Link
-              to={localePath(locale, "/terms")}
-              className="hidden rounded-full px-3 py-1.5 text-stone-700 transition hover:bg-sand hover:text-ink sm:inline-block"
-            >
-              {t("nav.terms")}
-            </Link>
-            <Link to={localePath(locale, "/") + "#apartments"} className="btn hidden px-4 py-2 md:inline-flex">
-              {t("nav.book")}
-            </Link>
-            <span className="ml-1 flex rounded-full bg-sand p-1" aria-label="Language">
-              {LOCALES.map((code) => (
-                <Link
-                  key={code}
-                  to={localePath(code, barePath) + search}
-                  hrefLang={code}
-                  title={LOCALE_NAMES[code]}
-                  aria-current={code === locale ? "true" : undefined}
-                  className={
-                    code === locale
-                      ? "rounded-full bg-white px-2.5 py-1 text-xs font-semibold uppercase text-ink shadow-soft"
-                      : "rounded-full px-2.5 py-1 text-xs font-semibold uppercase text-stone-500 transition hover:text-ink"
-                  }
-                >
-                  {code}
-                </Link>
-              ))}
-            </span>
-          </nav>
+            <nav className="flex items-center gap-1 font-sans text-sm sm:gap-2">
+              <Link
+                to={localePath(locale, "/")}
+                className="hidden rounded-full px-3 py-1.5 text-ink/80 transition hover:bg-mustard-soft hover:text-ink sm:inline-block"
+              >
+                {t("nav.apartments")}
+              </Link>
+              <Link
+                to={localePath(locale, "/terms")}
+                className="hidden rounded-full px-3 py-1.5 text-ink/80 transition hover:bg-mustard-soft hover:text-ink md:inline-block"
+              >
+                {t("nav.terms")}
+              </Link>
+              <Link to={localePath(locale, "/") + "#apartments"} className="btn hidden px-4 py-1.5 lg:inline-flex">
+                {t("nav.book")}
+              </Link>
+              <span className="ml-1 flex rounded-full border border-ink/20 bg-paper p-1" aria-label={t("nav.language")}>
+                {LOCALES.map((code) => (
+                  <Link
+                    key={code}
+                    to={localePath(code, barePath) + search}
+                    hrefLang={code}
+                    title={LOCALE_NAMES[code]}
+                    aria-current={code === locale ? "true" : undefined}
+                    className={
+                      code === locale
+                        ? "rounded-full bg-teal px-2.5 py-1 text-xs font-bold uppercase text-paper"
+                        : "rounded-full px-2.5 py-1 text-xs font-bold uppercase text-ink/50 transition hover:text-ink"
+                    }
+                  >
+                    {code}
+                  </Link>
+                ))}
+              </span>
+            </nav>
+          </div>
         </div>
       </header>
 
@@ -66,18 +77,20 @@ export default function SiteLayout() {
         <Outlet />
       </main>
 
-      <footer className="mt-12 border-t border-stone-200/70 bg-sand/60">
-        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-10 sm:flex-row sm:items-end sm:justify-between">
-          <div className="max-w-sm space-y-1.5">
-            <p className="heading text-lg">{t("site.name")}</p>
-            <p className="text-sm text-stone-600">{t("site.location")}</p>
-            <p className="text-sm text-stone-500">{t("site.tagline")}</p>
+      <footer className="relative mt-16 bg-ink text-cream">
+        <div className="awning absolute inset-x-0 top-0 h-2" />
+        <div className="mx-auto max-w-6xl px-5 pb-10 pt-14">
+          <div className="flex flex-col items-center text-center">
+            <Ornament className="h-6 w-48 text-mustard" />
+            <p className="heading mt-4 text-3xl italic text-cream">{t("site.name")}</p>
+            <p className="mt-1 font-sans text-[11px] font-bold uppercase tracking-[0.24em] text-mustard">{t("site.location")}</p>
+            <p className="mt-4 max-w-md text-cream/75">{t("site.tagline")}</p>
           </div>
-          <div className="flex flex-col gap-1 text-sm text-stone-500 sm:items-end">
-            <Link to={localePath(locale, "/terms")} className="text-stone-700 underline-offset-4 hover:underline">
+          <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-cream/15 pt-6 font-sans text-sm text-cream/60 sm:flex-row">
+            <span>© {new Date().getFullYear()} {t("site.name")}</span>
+            <Link to={localePath(locale, "/terms")} className="text-cream/80 underline-offset-4 hover:text-mustard hover:underline">
               {t("nav.terms")}
             </Link>
-            <span>© {new Date().getFullYear()} {t("site.name")}</span>
           </div>
         </div>
       </footer>

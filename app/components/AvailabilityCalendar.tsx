@@ -42,7 +42,7 @@ export function AvailabilityCalendar(props: Props) {
   });
 
   return (
-    <div className="grid gap-x-8 gap-y-8 rounded-3xl bg-white p-5 shadow-soft sm:grid-cols-2 sm:p-6">
+    <div className="grid gap-x-8 gap-y-8 rounded-xl border border-ink/10 bg-paper p-5 shadow-soft sm:grid-cols-2 sm:p-6">
       {monthStarts.map((start) => {
         const next = new Date(`${start}T00:00:00Z`);
         next.setUTCMonth(next.getUTCMonth() + 1);
@@ -55,7 +55,7 @@ export function AvailabilityCalendar(props: Props) {
             <h3 className="heading mb-3 text-base first-letter:uppercase">{monthLabel(start.slice(0, 7), locale)}</h3>
             <div className="grid grid-cols-7 gap-y-1 text-center text-sm">
               {weekdays.map((name) => (
-                <div key={name} className="pb-1 text-[11px] font-medium uppercase tracking-wide text-stone-400">{name}</div>
+                <div key={name} className="pb-1 font-sans text-[11px] font-semibold uppercase tracking-wide text-teal">{name}</div>
               ))}
               {Array.from({ length: offset }, (_, i) => <div key={`pad-${i}`} />)}
               {days.map((day) => {
