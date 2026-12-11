@@ -1,0 +1,40 @@
+/**
+ * https://developers.cloudflare.com/workers/wrangler/configuration/
+ */
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "hotel-app",
+	"compatibility_date": "2026-11-23",
+	"compatibility_flags": ["nodejs_compat"],
+	"main": "./workers/app.ts",
+	"vars": {
+		// Public origin of the site, used in emails, Stripe redirects and iCal UIDs.
+		"SITE_URL": "http://localhost:5173",
+		// Sender address for transactional email (must be a verified Resend domain).
+		"EMAIL_FROM": "Reservations <reservations@example.com>",
+		// Cloudflare Access settings protecting /admin. Leave empty in local dev to skip the check.
+		"ACCESS_TEAM_DOMAIN": "",
+		"ACCESS_AUD": ""
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "hotel-app",
+			"migrations_dir": "migrations"
+		}
+	],
+	"r2_buckets": [
+		{
+			"binding": "PHOTOS",
+			"bucket_name": "hotel-app-photos"
+		}
+	],
+	"triggers": {
+		// iCal import + cleanup of expired payment holds
+		"crons": ["*/5 * * * *"]
+	},
+	"observability": {
+		"enabled": true
+	},
+	"upload_source_maps": true
+}

@@ -1,0 +1,9 @@
+# Copy to .dev.vars for local development. In production set these with
+# `npx wrangler secret put <NAME>`.
+
+# Stripe test keys: https://dashboard.stripe.com/test/apikeys
+STRIPE_SECRET_KEY=sk_test_...
+# Printed by `stripe listen --forward-to localhost:5173/webhooks/stripe`
+STRIPE_WEBHOOK_SECRET=whsec_...
+# https://resend.com/api-keys — leave empty to log emails to the console instead
+RESEND_API_KEY=
