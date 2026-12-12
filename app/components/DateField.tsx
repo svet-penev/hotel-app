@@ -97,10 +97,10 @@ export function DateField({ locale, id, name, label, value, min, required, onCha
         onClick={() => setOpen((v) => !v)}
         className="input flex items-center justify-between gap-2 text-left"
       >
-        <span className={value ? "truncate text-ink" : "truncate text-stone-400"}>
+        <span className={value ? "truncate text-ink" : "truncate text-ink/50"}>
           {value ? formatDate(value, locale) : t("search.pickDate")}
         </span>
-        <Icon name="calendar" className="h-4.5 w-4.5 shrink-0 text-stone-400" />
+        <Icon name="calendar" className="h-4.5 w-4.5 shrink-0 text-brand-600" />
       </button>
 
       {open && (
@@ -108,7 +108,7 @@ export function DateField({ locale, id, name, label, value, min, required, onCha
           id={popupId}
           role="dialog"
           aria-label={label}
-          className={`absolute top-full z-40 mt-2 w-[19rem] rounded-3xl border border-stone-200/70 bg-white p-4 shadow-lift ${
+          className={`absolute top-full z-50 mt-2 w-[19rem] max-w-[calc(100vw-2.5rem)] rounded-2xl border border-ink/15 bg-paper p-4 shadow-lift ${
             align === "right" ? "right-0" : "left-0"
           }`}
         >
@@ -118,7 +118,7 @@ export function DateField({ locale, id, name, label, value, min, required, onCha
               onClick={() => setMonth(shiftMonth(month, -1))}
               disabled={!canGoBack}
               aria-label={t("calendar.prev")}
-              className="flex h-8 w-8 items-center justify-center rounded-full text-stone-600 transition hover:bg-sand disabled:opacity-30"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-ink/70 transition hover:bg-sand disabled:opacity-30"
             >
               <Icon name="arrowLeft" className="h-4 w-4" />
             </button>
@@ -127,19 +127,21 @@ export function DateField({ locale, id, name, label, value, min, required, onCha
               type="button"
               onClick={() => setMonth(next)}
               aria-label={t("calendar.next")}
-              className="flex h-8 w-8 items-center justify-center rounded-full text-stone-600 transition hover:bg-sand"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-ink/70 transition hover:bg-sand"
             >
               <Icon name="arrowRight" className="h-4 w-4" />
             </button>
           </div>
           <div className="grid grid-cols-7 gap-y-1 text-center text-sm">
             {weekdayLabels(locale).map((name) => (
-              <div key={name} className="pb-1 text-[11px] font-medium uppercase tracking-wide text-stone-400">{name}</div>
+              <div key={name} className="pb-1 font-sans text-[11px] font-semibold uppercase tracking-wide text-teal">{name}</div>
             ))}
             {Array.from({ length: offset }, (_, i) => <div key={`pad-${i}`} />)}
             {days.map((day) => {
               const disabled = day < min;
               const selected = day === value;
+              // The first day that can be picked gets a gold ring
+              const isFirst = day === min;
               return (
                 <button
                   key={day}
@@ -148,12 +150,12 @@ export function DateField({ locale, id, name, label, value, min, required, onCha
                   onClick={() => pick(day)}
                   aria-label={formatDate(day, locale)}
                   aria-pressed={selected}
-                  className={`mx-auto flex h-9 w-9 items-center justify-center rounded-full transition ${
+                  className={`mx-auto flex h-9 w-9 items-center justify-center rounded-full font-sans transition ${
                     selected
-                      ? "bg-brand-600 font-semibold text-white"
+                      ? "bg-brand-600 font-semibold text-paper shadow-soft"
                       : disabled
-                        ? "text-stone-300"
-                        : "text-ink hover:bg-brand-100 hover:text-brand-800"
+                        ? "cursor-not-allowed text-ink/35 line-through decoration-ink/20"
+                        : `font-medium text-ink hover:bg-mustard-soft ${isFirst ? "ring-1 ring-mustard" : ""}`
                   }`}
                 >
                   {Number(day.slice(8))}

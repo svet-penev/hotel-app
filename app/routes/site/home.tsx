@@ -131,8 +131,9 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         </div>
 
         {/* The search, on a lace-edged card over the bottom of the footage */}
-        <div className="card relative z-10 mx-auto -mt-20 max-w-4xl overflow-hidden px-4 pb-5 pt-7 text-center sm:px-8">
-          <span className="awning absolute inset-x-0 top-0 h-2" />
+        {/* No overflow clipping here: the date pickers open below the card */}
+        <div className="card relative z-10 mx-auto -mt-20 max-w-4xl px-4 pb-5 pt-7 text-center sm:px-8">
+          <span className="awning absolute inset-x-6 top-0 h-2" />
           <Form
             method="get"
             className="grid grid-cols-2 items-end gap-3 rounded-2xl border-2 border-dashed border-ink/20 bg-cream/60 p-3 text-left sm:grid-cols-[1fr_1fr_6rem_auto] sm:p-4"

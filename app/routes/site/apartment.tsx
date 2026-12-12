@@ -249,8 +249,9 @@ export default function Apartment({ loaderData, actionData }: Route.ComponentPro
         </div>
 
         <aside id="book" className="scroll-mt-24 space-y-4 lg:sticky lg:top-24 lg:self-start">
-          <div className="card relative space-y-5 overflow-hidden">
-            <span className="awning absolute inset-x-0 top-0 h-2" />
+          {/* No overflow clipping here: the date pickers open below the fields */}
+          <div className="card relative space-y-5">
+            <span className="awning absolute inset-x-6 top-0 h-2" />
             <div className="pt-1">
               <h2 className="heading text-2xl">{t("quote.title")}</h2>
               <p className="mt-0.5 font-sans text-sm text-ink/60">
