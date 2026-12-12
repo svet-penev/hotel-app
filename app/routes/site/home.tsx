@@ -1,6 +1,7 @@
 import { env } from "cloudflare:workers";
 import { Form, Link } from "react-router";
 import { DateRangeFields } from "~/components/DateField";
+import { GuestsField } from "~/components/GuestsField";
 import { Ornament } from "~/components/Ornament";
 import { VideoClip, VideoReel } from "~/components/VideoLoop";
 import { amenityIcon, Icon } from "~/components/Icon";
@@ -8,6 +9,7 @@ import { listApartments, photoUrl } from "~/lib/apartments.server";
 import { getOccupiedNights } from "~/lib/availability";
 import { quoteStay } from "~/lib/bookings.server";
 import { freeCancellationDays } from "~/lib/config.server";
+import { clampGuests, MAX_GUESTS } from "~/lib/guests";
 import { isValidDate, today } from "~/lib/dates";
 import { formatMoney, localeFromPath, localePath, translator } from "~/lib/i18n";
 import { alternateLinks } from "~/lib/seo";
@@ -18,7 +20,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const locale = localeFromPath(url.pathname);
   const checkIn = url.searchParams.get("checkIn") ?? "";
   const checkOut = url.searchParams.get("checkOut") ?? "";
-  const guests = Math.max(1, Number(url.searchParams.get("guests")) || 2);
+  const guests = clampGuests(url.searchParams.get("guests"));
   const searching = isValidDate(checkIn) && isValidDate(checkOut);
 
   const apartments = await listApartments(locale);
@@ -49,6 +51,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     locale,
     searching,
     search: { checkIn, checkOut, guests },
+    guestLimit: MAX_GUESTS,
     minDate: today(),
     cancellationDays: await freeCancellationDays(),
     apartments: cards.filter((card) => card !== null),
@@ -97,7 +100,7 @@ function SectionTitle({
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
-  const { locale, searching, search, apartments, minDate, cancellationDays } = loaderData;
+  const { locale, searching, search, apartments, minDate, cancellationDays, guestLimit } = loaderData;
   const t = translator(locale);
   const query = searching
     ? `?checkIn=${search.checkIn}&checkOut=${search.checkOut}&guests=${search.guests}`
@@ -136,7 +139,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           <span className="awning absolute inset-x-6 top-0 h-2" />
           <Form
             method="get"
-            className="grid grid-cols-2 items-end gap-3 rounded-2xl border-2 border-dashed border-ink/20 bg-cream/60 p-3 text-left sm:grid-cols-[1fr_1fr_6rem_auto] sm:p-4"
+            className="grid grid-cols-2 items-end gap-3 rounded-2xl border-2 border-dashed border-ink/20 bg-cream/60 p-3 pb-7 text-left sm:grid-cols-[1fr_1fr_8.5rem_auto] sm:p-4 sm:pb-7"
           >
             <DateRangeFields
               locale={locale}
@@ -145,10 +148,19 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               checkOut={search.checkOut}
               labels={{ checkIn: t("search.checkIn"), checkOut: t("search.checkOut") }}
             />
-            <div>
-              <label className="label px-1" htmlFor="guests">{t("search.guests")}</label>
-              <input className="input" type="number" id="guests" name="guests" min={1} max={20} defaultValue={search.guests} />
-            </div>
+            <GuestsField
+              label={t("search.guests")}
+              defaultValue={search.guests}
+              max={guestLimit}
+              messages={{
+                limitTitle: t("guests.limitTitle"),
+                limitText: t("guests.limitText", { max: guestLimit }),
+                maxNote: t("guests.maxNote", { max: guestLimit }),
+                fewer: t("guests.fewer"),
+                more: t("guests.more"),
+                close: t("guests.close"),
+              }}
+            />
             <button className="btn h-[44px]" type="submit">{t("search.submit")}</button>
           </Form>
 

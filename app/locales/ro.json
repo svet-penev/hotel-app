@@ -115,5 +115,11 @@
   "home.welcome": "Bun venit",
   "home.areaCaption": "Seri lente, lumină caldă",
   "apartment.fromShort": "de la",
-  "apartment.perNight": "pe noapte"
+  "apartment.perNight": "pe noapte",
+  "guests.limitTitle": "Limita de oaspeți a fost atinsă",
+  "guests.limitText": "Nu puteți adăuga mai mult de {max} oaspeți: apartamentele noastre sunt pentru cel mult {max} persoane.",
+  "guests.fewer": "Mai puțini oaspeți",
+  "guests.more": "Mai mulți oaspeți",
+  "guests.close": "Închide",
+  "guests.maxNote": "Max. {max} oaspeți"
 }

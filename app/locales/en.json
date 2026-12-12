@@ -115,5 +115,11 @@
   "home.welcome": "Welcome",
   "home.areaCaption": "Slow evenings, warm light",
   "apartment.fromShort": "from",
-  "apartment.perNight": "per night"
+  "apartment.perNight": "per night",
+  "guests.limitTitle": "Guest limit reached",
+  "guests.limitText": "You can’t add more than {max} guests: our apartments are for up to {max} people.",
+  "guests.fewer": "Fewer guests",
+  "guests.more": "More guests",
+  "guests.close": "Close",
+  "guests.maxNote": "Max. {max} guests"
 }

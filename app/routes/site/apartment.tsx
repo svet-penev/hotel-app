@@ -2,12 +2,14 @@ import { env } from "cloudflare:workers";
 import { data, Form, Link, redirect, useNavigation } from "react-router";
 import { AvailabilityCalendar } from "~/components/AvailabilityCalendar";
 import { DateRangeFields } from "~/components/DateField";
+import { GuestsField } from "~/components/GuestsField";
 import { amenityIcon, Icon } from "~/components/Icon";
 import { Ornament } from "~/components/Ornament";
 import { getApartmentBySlug, photoUrl } from "~/lib/apartments.server";
 import { getOccupiedNights } from "~/lib/availability";
 import { quoteStay, startCheckout } from "~/lib/bookings.server";
 import { freeCancellationDays } from "~/lib/config.server";
+import { clampGuests, MAX_GUESTS } from "~/lib/guests";
 import { addDays, isValidDate, today } from "~/lib/dates";
 import {
   formatDate,
@@ -36,10 +38,8 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const rawOut = url.searchParams.get("checkOut") ?? "";
   const checkIn = isValidDate(rawIn) && rawIn >= todayDate ? rawIn : "";
   const checkOut = checkIn && isValidDate(rawOut) && rawOut > checkIn ? rawOut : "";
-  const guests = Math.min(
-    apartment.maxGuests,
-    Math.max(1, Number(url.searchParams.get("guests")) || 2),
-  );
+  const guestLimit = Math.min(MAX_GUESTS, apartment.maxGuests);
+  const guests = clampGuests(url.searchParams.get("guests"), guestLimit);
 
   const [occupied, cancellationDays] = await Promise.all([
     getOccupiedNights(env.DB, apartment.id, todayDate, addDays(todayDate, CALENDAR_MONTHS * 31 + 31)),
@@ -71,6 +71,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     checkIn,
     checkOut,
     guests,
+    guestLimit,
     price,
     cancellationDays,
   };
@@ -89,6 +90,8 @@ export async function action({ request, params }: Route.ActionArgs) {
   if (!guestName) return fail("name");
   if (!EMAIL_RE.test(guestEmail)) return fail("email");
   if (form.get("terms") !== "on") return fail("terms");
+  // Never more than two guests, whatever the form sends
+  if (Number(text("guests")) > MAX_GUESTS) return fail("too_many_guests", { maxGuests: MAX_GUESTS });
 
   const result = await startCheckout({
     slug: params.slug,
@@ -127,7 +130,7 @@ function galleryCell(i: number, n: number) {
 }
 
 export default function Apartment({ loaderData, actionData }: Route.ComponentProps) {
-  const { locale, apartment, occupied, checkIn, checkOut, guests, price, cancellationDays } =
+  const { locale, apartment, occupied, checkIn, checkOut, guests, guestLimit, price, cancellationDays } =
     loaderData;
   const t = translator(locale);
   const navigation = useNavigation();
@@ -267,14 +270,19 @@ export default function Apartment({ loaderData, actionData }: Route.ComponentPro
                 checkOut={checkOut}
                 labels={{ checkIn: t("search.checkIn"), checkOut: t("search.checkOut") }}
               />
-              <div>
-                <label className="label px-1" htmlFor="guests">{t("search.guests")}</label>
-                <select className="input" id="guests" name="guests" defaultValue={guests} key={`g-${guests}`}>
-                  {Array.from({ length: apartment.maxGuests }, (_, i) => i + 1).map((n) => (
-                    <option key={n} value={n}>{n}</option>
-                  ))}
-                </select>
-              </div>
+              <GuestsField
+                label={t("search.guests")}
+                defaultValue={guests}
+                max={guestLimit}
+                messages={{
+                  limitTitle: t("guests.limitTitle"),
+                  limitText: t("guests.limitText", { max: guestLimit }),
+                  maxNote: t("guests.maxNote", { max: guestLimit }),
+                  fewer: t("guests.fewer"),
+                  more: t("guests.more"),
+                  close: t("guests.close"),
+                }}
+              />
               <button className="btn-secondary self-end" type="submit">{t("quote.update")}</button>
             </Form>
 

@@ -115,5 +115,11 @@
   "home.welcome": "Добре дошли",
   "home.areaCaption": "Бавни вечери, топла светлина",
   "apartment.fromShort": "от",
-  "apartment.perNight": "на нощувка"
+  "apartment.perNight": "на нощувка",
+  "guests.limitTitle": "Достигнат е лимитът",
+  "guests.limitText": "Не можете да добавите повече от {max} гости: апартаментите ни са за най-много {max} души.",
+  "guests.fewer": "По-малко гости",
+  "guests.more": "Повече гости",
+  "guests.close": "Затвори",
+  "guests.maxNote": "Макс. {max} гости"
 }
