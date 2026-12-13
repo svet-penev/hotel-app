@@ -7,6 +7,8 @@
   --font-body: "Lora", ui-serif, Georgia, serif;
   --font-display: "Playfair Display", ui-serif, Georgia, serif;
   --font-script: "Marck Script", "Playfair Display", cursive;
+  /* Old letterpress type, with Cyrillic: for the register card and calendar */
+  --font-print: "Old Standard TT", "Lora", ui-serif, Georgia, serif;
 
   /* Warm brick, after old fireplaces and the town's roofs */
   --color-brand-50: #fbefe7;
@@ -165,6 +167,87 @@ body {
   to { opacity: 1; transform: translateY(0); }
 }
 .a-rise { animation: rise-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+/* ---------- The booking "register" card: a still, printed old hotel form ---------- */
+
+.register {
+  position: relative;
+  border-radius: 6px;
+  padding: 2.25rem 1.25rem 1.5rem;
+  color: var(--color-ink);
+  background-color: #f6ecd8;
+  background-image:
+    /* paper grain */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .22 0 0 0 0 .12 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"),
+    /* age: a few faint foxing spots and darker edges */
+    radial-gradient(circle at 18% 78%, rgb(150 100 50 / 0.07) 0 3%, transparent 6%),
+    radial-gradient(circle at 86% 22%, rgb(150 100 50 / 0.06) 0 2%, transparent 5%),
+    radial-gradient(ellipse at 50% 50%, transparent 55%, rgb(120 80 40 / 0.16) 100%),
+    linear-gradient(180deg, #f8efdc, #f1e4cb);
+  box-shadow:
+    /* the printed double rule */
+    inset 0 0 0 9px #f6ecd8,
+    inset 0 0 0 10px rgb(95 40 26 / 0.55),
+    inset 0 0 0 13px #f6ecd8,
+    inset 0 0 0 13.6px rgb(95 40 26 / 0.35),
+    /* lying on the table */
+    0 1px 1px rgb(46 31 22 / 0.15),
+    0 2px 4px rgb(46 31 22 / 0.12),
+    0 24px 50px -18px rgb(23 15 10 / 0.55);
+}
+@media (min-width: 640px) {
+  .register {
+    padding: 2.5rem 2.5rem 1.75rem;
+  }
+}
+
+/* Inside the card, fields are written on ruled lines, not in boxes */
+.register .label {
+  font-family: var(--font-print);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  color: rgb(95 40 26 / 0.85);
+}
+.register .input {
+  @apply rounded-none border-0 bg-transparent px-1 shadow-none hover:border-0 focus:ring-0;
+  font-family: var(--font-print);
+  font-size: 16px;
+  border-bottom: 1.5px dotted rgb(46 31 22 / 0.45);
+}
+.register .input:hover,
+.register .input.is-active {
+  border-bottom-style: solid;
+  border-bottom-color: var(--color-brand-600);
+  background-color: rgb(226 164 63 / 0.08);
+}
+
+/* A section that drops down from a bar (e.g. free dates) */
+.drop {
+  border-radius: 6px;
+  background-color: #f8efdc;
+  background-image: linear-gradient(180deg, #faf3e4, #f3e6cd);
+  box-shadow:
+    inset 0 0 0 1px rgb(95 40 26 / 0.28),
+    inset 0 0 0 5px #f8efdc,
+    inset 0 0 0 5.6px rgb(95 40 26 / 0.2),
+    0 14px 30px -18px rgb(23 15 10 / 0.45);
+}
+.drop > summary:hover {
+  background-color: rgb(226 164 63 / 0.08);
+}
+
+/* The small drop-down date picker: a slip of the same paper */
+.date-panel {
+  border-radius: 6px;
+  background-color: #fbf4e6;
+  background-image: linear-gradient(180deg, #fcf6ea, #f6ecda);
+  box-shadow:
+    inset 0 0 0 1px rgb(95 40 26 / 0.25),
+    inset 0 0 0 5px #fbf4e6,
+    inset 0 0 0 5.6px rgb(95 40 26 / 0.18),
+    0 28px 60px -20px rgb(23 15 10 / 0.6),
+    0 4px 10px rgb(23 15 10 / 0.12);
+}
 
 /* Respect visitors who prefer less motion */
 @media (prefers-reduced-motion: reduce) {

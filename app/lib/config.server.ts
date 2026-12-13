@@ -32,6 +32,15 @@ export const nowSec = () => Math.floor(Date.now() / 1000);
 const DEFAULTS = {
   free_cancellation_days: "7",
   owner_email: "",
+  // The seller on invoices
+  company_name: "",
+  company_eik: "",
+  company_vat: "",
+  company_address: "",
+  company_manager: "",
+  // Percent; "0" when the company is not registered for VAT
+  vat_rate: "0",
+  invoice_first_number: "1",
 } as const;
 export type SettingKey = keyof typeof DEFAULTS;
 

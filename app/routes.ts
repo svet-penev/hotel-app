@@ -29,6 +29,7 @@ export default [
   route("admin", "routes/admin/layout.tsx", [
     index("routes/admin/bookings.tsx"),
     route("bookings/:id", "routes/admin/booking.tsx"),
+    route("bookings/:id/invoice", "routes/admin/invoice.tsx"),
     route("calendar", "routes/admin/calendar.tsx"),
     route("apartments", "routes/admin/apartments.tsx"),
     route("apartments/:id", "routes/admin/apartment.tsx"),

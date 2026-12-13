@@ -7,6 +7,7 @@ import { confirmBooking, holdBooking, releaseBooking } from "./availability";
 import { cancellationTerms } from "./cancellation";
 import { config, db, freeCancellationDays, getSettings, nowSec } from "./config.server";
 import { today } from "./dates";
+import type { GuestDetails } from "./guestDetails";
 import { sendEmail } from "./email.server";
 import { formatDate, formatMoney, localePath, translator } from "./i18n";
 import { quote, type Quote, type QuoteError } from "./pricing";
@@ -63,6 +64,7 @@ export interface CheckoutInput {
   guestEmail: string;
   guestPhone: string;
   locale: Locale;
+  details: GuestDetails;
 }
 
 /**
@@ -94,6 +96,7 @@ export async function startCheckout(
     locale: input.locale,
     totalCents: price.totalCents,
     priceBreakdown: JSON.stringify(price),
+    details: input.details,
     holdExpiresAt: nowSec() + HOLD_MINUTES * 60,
     cancelToken: crypto.randomUUID().replaceAll("-", "") + crypto.randomUUID().replaceAll("-", ""),
   };

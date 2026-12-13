@@ -1,8 +1,11 @@
 import { env } from "cloudflare:workers";
 import { data, Form, Link, redirect, useNavigation } from "react-router";
 import { AvailabilityCalendar } from "~/components/AvailabilityCalendar";
+import { DropPanel } from "~/components/DropPanel";
 import { DateRangeFields } from "~/components/DateField";
+import { GuestDetailsFields } from "~/components/GuestDetailsFields";
 import { GuestsField } from "~/components/GuestsField";
+import { RegisterCard } from "~/components/RegisterCard";
 import { amenityIcon, Icon } from "~/components/Icon";
 import { Ornament } from "~/components/Ornament";
 import { getApartmentBySlug, photoUrl } from "~/lib/apartments.server";
@@ -10,6 +13,7 @@ import { getOccupiedNights } from "~/lib/availability";
 import { quoteStay, startCheckout } from "~/lib/bookings.server";
 import { freeCancellationDays } from "~/lib/config.server";
 import { clampGuests, MAX_GUESTS } from "~/lib/guests";
+import { fullName, parseGuestDetails } from "~/lib/guestDetails";
 import { addDays, isValidDate, today } from "~/lib/dates";
 import {
   formatDate,
@@ -82,12 +86,14 @@ export async function action({ request, params }: Route.ActionArgs) {
   const form = await request.formData();
   const text = (name: string) => String(form.get(name) ?? "").trim();
 
-  const guestName = text("name").slice(0, 200);
   const guestEmail = text("email").slice(0, 200);
   const fail = (error: string, vars: Record<string, number> = {}) =>
     data({ error, vars }, { status: 400 });
 
-  if (!guestName) return fail("name");
+  const parsed = parseGuestDetails(text, today());
+  if (!parsed.ok) return fail(parsed.error);
+  const details = parsed.details;
+  const guestName = fullName(details).slice(0, 200);
   if (!EMAIL_RE.test(guestEmail)) return fail("email");
   if (form.get("terms") !== "on") return fail("terms");
   // Never more than two guests, whatever the form sends
@@ -102,6 +108,7 @@ export async function action({ request, params }: Route.ActionArgs) {
     guestEmail,
     guestPhone: text("phone").slice(0, 50),
     locale,
+    details,
   });
   if (result.ok) return redirect(result.url);
 
@@ -228,16 +235,27 @@ export default function Apartment({ loaderData, actionData }: Route.ComponentPro
             </section>
           )}
 
-          <section id="availability" className="scroll-mt-24">
-            <h2 className="heading mb-1 text-3xl">{t("apartment.availability")}</h2>
-            <p className="mb-5 font-sans text-sm text-ink/65">
-              {checkIn && !checkOut ? t("apartment.pickCheckOut") : t("apartment.pickCheckIn")}
-              {apartment.minNights > 1 && ` ${t("apartment.minNights", { nights: apartment.minNights })}.`}
-            </p>
+          {/* Free dates fold away behind a bar and drop down when clicked */}
+          <DropPanel
+            id="availability"
+            title={t("apartment.availability")}
+            summary={
+              checkIn && checkOut
+                ? `${formatDate(checkIn, locale)} – ${formatDate(checkOut, locale)}`
+                : checkIn
+                  ? t("apartment.pickCheckOut")
+                  : t("apartment.pickCheckIn")
+            }
+            defaultOpen={Boolean(checkIn && !checkOut)}
+          >
+            {apartment.minNights > 1 && (
+              <p className="mb-4 font-sans text-sm text-ink/65">{t("apartment.minNights", { nights: apartment.minNights })}.</p>
+            )}
             <AvailabilityCalendar
               locale={locale}
               today={loaderData.today}
               months={CALENDAR_MONTHS}
+              labels={{ prev: t("calendar.prev"), next: t("calendar.next") }}
               occupied={occupied}
               checkIn={checkIn}
               checkOut={checkOut}
@@ -248,21 +266,18 @@ export default function Apartment({ loaderData, actionData }: Route.ComponentPro
               <span className="flex items-center gap-2"><i className="h-3.5 w-3.5 rounded-full bg-sand" />{t("apartment.legendTaken")}</span>
               <span className="flex items-center gap-2"><i className="h-3.5 w-3.5 rounded-full bg-brand-600" />{t("apartment.legendSelected")}</span>
             </div>
-          </section>
+          </DropPanel>
         </div>
 
         <aside id="book" className="scroll-mt-24 space-y-4 lg:sticky lg:top-24 lg:self-start">
-          {/* No overflow clipping here: the date pickers open below the fields */}
-          <div className="card relative space-y-5">
-            <span className="awning absolute inset-x-6 top-0 h-2" />
-            <div className="pt-1">
-              <h2 className="heading text-2xl">{t("quote.title")}</h2>
-              <p className="mt-0.5 font-sans text-sm text-ink/60">
-                {t("apartment.from", { price: formatMoney(apartment.basePriceCents, locale) })}
-              </p>
-            </div>
-
-            <Form method="get" preventScrollReset className="grid grid-cols-2 gap-3">
+          {/* An old hotel register card. Nothing clips it: the calendar drops down below the fields */}
+          <RegisterCard
+            title={t("quote.title")}
+            subtitle={t("apartment.from", { price: formatMoney(apartment.basePriceCents, locale) })}
+            stamp={t("register.subtitle")}
+            className="space-y-5"
+          >
+            <Form method="get" preventScrollReset className="relative grid grid-cols-2 gap-x-4 gap-y-5 pb-4">
               <DateRangeFields
                 locale={locale}
                 today={loaderData.today}
@@ -326,10 +341,6 @@ export default function Apartment({ loaderData, actionData }: Route.ComponentPro
                   <input type="hidden" name="checkOut" value={checkOut} />
                   <input type="hidden" name="guests" value={guests} />
                   <div>
-                    <label className="label" htmlFor="name">{t("form.name")}</label>
-                    <input className="input" id="name" name="name" autoComplete="name" maxLength={200} required />
-                  </div>
-                  <div>
                     <label className="label" htmlFor="email">{t("form.email")}</label>
                     <input className="input" type="email" id="email" name="email" autoComplete="email" maxLength={200} required />
                   </div>
@@ -337,6 +348,7 @@ export default function Apartment({ loaderData, actionData }: Route.ComponentPro
                     <label className="label" htmlFor="phone">{t("form.phone")}</label>
                     <input className="input" type="tel" id="phone" name="phone" autoComplete="tel" maxLength={50} />
                   </div>
+                  <GuestDetailsFields locale={locale} today={loaderData.today} />
                   <label className="flex items-start gap-2.5 text-sm text-stone-700">
                     <input type="checkbox" name="terms" required className="mt-0.5 h-4 w-4 accent-brand-600" />
                     <span>
@@ -362,7 +374,7 @@ export default function Apartment({ loaderData, actionData }: Route.ComponentPro
                 </Form>
               </>
             )}
-          </div>
+          </RegisterCard>
         </aside>
       </div>
     </div>

@@ -223,3 +223,47 @@ export const settings = sqliteTable("settings", {
   key: text("key").primaryKey(),
   value: text("value").notNull(),
 });
+
+// Guest register and invoice details given in the booking form. Kept apart
+// from `bookings` because it holds personal data (ID number, EGN, address).
+export const bookingDetails = sqliteTable("booking_details", {
+  bookingId: text("booking_id")
+    .primaryKey()
+    .references(() => bookings.id, { onDelete: "cascade" }),
+  firstName: text("first_name").notNull(),
+  middleName: text("middle_name").notNull().default(""),
+  lastName: text("last_name").notNull(),
+  birthDate: text("birth_date").notNull(),
+  // ISO 3166-1 alpha-2, e.g. "BG"
+  nationality: text("nationality").notNull(),
+  // Bulgarian personal number; only for Bulgarian citizens
+  egn: text("egn").notNull().default(""),
+  idNumber: text("id_number").notNull(),
+  address: text("address").notNull(),
+  // "HH:MM", or "" when unknown
+  arrivalTime: text("arrival_time").notNull().default(""),
+  // Written by the guest
+  guestNotes: text("guest_notes").notNull().default(""),
+  // Written by the owner in the admin panel
+  ownerNotes: text("owner_notes").notNull().default(""),
+  invoiceWanted: integer("invoice_wanted", { mode: "boolean" }).notNull().default(false),
+  invoiceCompany: text("invoice_company").notNull().default(""),
+  invoiceEik: text("invoice_eik").notNull().default(""),
+  invoiceVat: text("invoice_vat").notNull().default(""),
+  invoiceAddress: text("invoice_address").notNull().default(""),
+  invoiceManager: text("invoice_manager").notNull().default(""),
+});
+
+// Issued invoices. Numbers are sequential and never reused.
+export const invoices = sqliteTable("invoices", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  // 10 digits, e.g. "0000000001"
+  number: text("number").notNull().unique(),
+  bookingId: text("booking_id")
+    .notNull()
+    .unique()
+    .references(() => bookings.id),
+  issuedAt: integer("issued_at").notNull().default(now),
+  // JSON snapshot of seller, buyer and lines, so later edits don't change it
+  data: text("data").notNull(),
+});

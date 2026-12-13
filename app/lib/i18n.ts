@@ -12,7 +12,7 @@ export const LOCALE_NAMES: Record<Locale, string> = {
   ro: "Română",
 };
 
-const INTL_LOCALES: Record<Locale, string> = { en: "en-GB", bg: "bg-BG", ro: "ro-RO" };
+export const INTL_LOCALES: Record<Locale, string> = { en: "en-GB", bg: "bg-BG", ro: "ro-RO" };
 
 type Dictionary = typeof en;
 export type MessageKey = keyof Dictionary;
@@ -70,6 +70,16 @@ export function formatDate(date: string, locale: Locale): string {
     day: "numeric",
     month: "short",
     year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${date}T00:00:00Z`));
+}
+
+/** A short date for narrow fields, e.g. "Fri, 18 Dec" */
+export function formatDateShort(date: string, locale: Locale): string {
+  return new Intl.DateTimeFormat(INTL_LOCALES[locale], {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
     timeZone: "UTC",
   }).format(new Date(`${date}T00:00:00Z`));
 }

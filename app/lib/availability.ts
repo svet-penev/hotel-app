@@ -7,6 +7,7 @@
 
 import type { BookingStatus, Channel, Locale, NightSource } from "~/db/schema";
 import { nightsBetween } from "./dates";
+import type { GuestDetails } from "./guestDetails";
 
 // D1 allows 100 bound parameters per statement; 4 per row.
 const ROWS_PER_INSERT = 20;
@@ -59,6 +60,24 @@ export interface NewBooking {
   priceBreakdown: string;
   holdExpiresAt: number;
   cancelToken: string;
+  /** Guest register and invoice details, saved with the booking */
+  details?: GuestDetails;
+}
+
+function insertDetails(db: D1Database, bookingId: string, d: GuestDetails) {
+  return db
+    .prepare(
+      `INSERT INTO booking_details
+         (booking_id, first_name, middle_name, last_name, birth_date, nationality, egn,
+          id_number, address, arrival_time, guest_notes, invoice_wanted, invoice_company,
+          invoice_eik, invoice_vat, invoice_address, invoice_manager)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    .bind(
+      bookingId, d.firstName, d.middleName, d.lastName, d.birthDate, d.nationality, d.egn,
+      d.idNumber, d.address, d.arrivalTime, d.guestNotes, d.invoiceWanted ? 1 : 0, d.invoiceCompany,
+      d.invoiceEik, d.invoiceVat, d.invoiceAddress, d.invoiceManager,
+    );
 }
 
 /**
@@ -98,6 +117,7 @@ export async function holdBooking(
       ...insertNights(db, booking.apartmentId, nights, "direct", {
         bookingId: booking.id,
       }),
+      ...(booking.details ? [insertDetails(db, booking.id, booking.details)] : []),
     ]);
     return { ok: true };
   } catch (error) {

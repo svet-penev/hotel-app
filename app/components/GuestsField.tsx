@@ -83,7 +83,7 @@ export function GuestsField({
       {showLimit && (
         <div
           role="alert"
-          className="a-rise absolute bottom-full right-0 z-50 mb-3 w-64 rounded-2xl border border-mustard/50 bg-night p-4 pr-9 text-left text-paper shadow-lift"
+          className="absolute bottom-full right-0 z-50 mb-3 w-64 rounded-2xl border border-mustard/50 bg-night p-4 pr-9 text-left text-paper shadow-lift"
         >
           <p className="flex items-center gap-2 font-sans text-sm font-semibold text-ember">
             <Icon name="users" className="h-4.5 w-4.5" />

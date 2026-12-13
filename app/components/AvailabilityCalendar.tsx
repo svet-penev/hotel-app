@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { Link } from "react-router";
+import { Icon } from "./Icon";
 import { addDays, dayOfWeek, nightsBetween } from "~/lib/dates";
 import { monthLabel, weekdayLabels, type Locale } from "~/lib/i18n";
 
@@ -12,6 +14,9 @@ interface Props {
   checkOut: string;
   /** Builds the link that selects the given dates */
   hrefFor: (checkIn: string, checkOut: string) => string;
+  /** Months shown at a time; arrows page through the rest */
+  perPage?: number;
+  labels: { prev: string; next: string };
 }
 
 /**
@@ -20,7 +25,7 @@ interface Props {
  * day, the second the departure day.
  */
 export function AvailabilityCalendar(props: Props) {
-  const { locale, today, months, checkIn, checkOut, hrefFor } = props;
+  const { locale, today, months, checkIn, checkOut, hrefFor, perPage = 2, labels } = props;
   const occupied = new Set(props.occupied);
   const weekdays = weekdayLabels(locale);
   const choosingCheckOut = checkIn !== "" && checkOut === "";
@@ -41,9 +46,23 @@ export function AvailabilityCalendar(props: Props) {
     return date.toISOString().slice(0, 10);
   });
 
+  // Start on the month of the chosen arrival, if there is one
+  const chosen = monthStarts.findIndex((start) => checkIn.startsWith(start.slice(0, 7)));
+  const [first, setFirst] = useState(Math.max(0, Math.min(chosen, months - perPage)));
+  const shown = monthStarts.slice(first, first + perPage);
+  const arrow =
+    "flex h-9 w-9 items-center justify-center rounded-full border border-ink/20 text-ink/70 transition hover:bg-sand disabled:opacity-30";
+
   return (
-    <div className="grid gap-x-8 gap-y-8 rounded-xl border border-ink/10 bg-paper p-5 shadow-soft sm:grid-cols-2 sm:p-6">
-      {monthStarts.map((start) => {
+    <div className="relative">
+      <button type="button" className={`${arrow} absolute left-0 top-0`} disabled={first === 0} onClick={() => setFirst(first - 1)} aria-label={labels.prev}>
+        <Icon name="arrowLeft" className="h-4 w-4" />
+      </button>
+      <button type="button" className={`${arrow} absolute right-0 top-0`} disabled={first + perPage >= months} onClick={() => setFirst(first + 1)} aria-label={labels.next}>
+        <Icon name="arrowRight" className="h-4 w-4" />
+      </button>
+    <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
+      {shown.map((start, i) => {
         const next = new Date(`${start}T00:00:00Z`);
         next.setUTCMonth(next.getUTCMonth() + 1);
         const days = nightsBetween(start, next.toISOString().slice(0, 10));
@@ -51,8 +70,8 @@ export function AvailabilityCalendar(props: Props) {
         const offset = (dayOfWeek(start) + 6) % 7;
 
         return (
-          <div key={start}>
-            <h3 className="heading mb-3 text-base first-letter:uppercase">{monthLabel(start.slice(0, 7), locale)}</h3>
+          <div key={start} className={i > 0 ? "hidden sm:block" : ""}>
+            <h3 className="heading mb-3 flex h-9 items-center justify-center text-base first-letter:uppercase">{monthLabel(start.slice(0, 7), locale)}</h3>
             <div className="grid grid-cols-7 gap-y-1 text-center text-sm">
               {weekdays.map((name) => (
                 <div key={name} className="pb-1 font-sans text-[11px] font-semibold uppercase tracking-wide text-teal">{name}</div>
@@ -120,6 +139,7 @@ export function AvailabilityCalendar(props: Props) {
           </div>
         );
       })}
+    </div>
     </div>
   );
 }

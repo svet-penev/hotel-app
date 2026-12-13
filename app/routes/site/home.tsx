@@ -2,6 +2,7 @@ import { env } from "cloudflare:workers";
 import { Form, Link } from "react-router";
 import { DateRangeFields } from "~/components/DateField";
 import { GuestsField } from "~/components/GuestsField";
+import { RegisterCard } from "~/components/RegisterCard";
 import { Ornament } from "~/components/Ornament";
 import { VideoClip, VideoReel } from "~/components/VideoLoop";
 import { amenityIcon, Icon } from "~/components/Icon";
@@ -133,13 +134,17 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           </div>
         </div>
 
-        {/* The search, on a lace-edged card over the bottom of the footage */}
-        {/* No overflow clipping here: the date pickers open below the card */}
-        <div className="card relative z-10 mx-auto -mt-20 max-w-4xl px-4 pb-5 pt-7 text-center sm:px-8">
-          <span className="awning absolute inset-x-6 top-0 h-2" />
+        {/* The search, on an old hotel register card over the bottom of the footage.
+            Nothing clips it: the calendar drops down below the fields. */}
+        <RegisterCard
+          title={t("register.title")}
+          subtitle={t("register.subtitle")}
+          stamp={t("register.subtitle")}
+          className="z-10 mx-auto -mt-20 max-w-4xl"
+        >
           <Form
             method="get"
-            className="grid grid-cols-2 items-end gap-3 rounded-2xl border-2 border-dashed border-ink/20 bg-cream/60 p-3 pb-7 text-left sm:grid-cols-[1fr_1fr_8.5rem_auto] sm:p-4 sm:pb-7"
+            className="relative grid grid-cols-2 items-end gap-x-5 gap-y-4 pb-5 text-left sm:grid-cols-[1fr_1fr_8.5rem_auto]"
           >
             <DateRangeFields
               locale={locale}
@@ -164,7 +169,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             <button className="btn h-[44px]" type="submit">{t("search.submit")}</button>
           </Form>
 
-          <ul className="mt-5 flex flex-wrap justify-center gap-x-6 gap-y-2 font-sans text-sm text-ink/70">
+          <ul className="mt-3 flex flex-wrap justify-center gap-x-6 gap-y-2 border-t border-ink/15 pt-4 font-print text-[15px] italic text-ink/75">
             {perks.map((perk) => (
               <li key={perk.icon} className="flex items-center gap-2">
                 <Icon name={perk.icon} className={`h-4.5 w-4.5 ${perk.color}`} />
@@ -172,7 +177,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               </li>
             ))}
           </ul>
-        </div>
+        </RegisterCard>
       </section>
 
       {/* The apartments, as taped-in polaroids */}
